@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecurePay Demo - Sistem Pembayaran Aman</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Space+Grotesk:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --card-bg: rgba(17, 24, 39, 0.7);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --primary: #10b981; /* Green color system for Secure version */
+            --primary-hover: #059669;
+            --accent-red: #ef4444;
+            --accent-green: #34d399;
+            --accent-blue: #60a5fa;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Outfit', sans-serif;
+            transition: all 0.25s ease;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(16, 185, 129, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(59, 130, 246, 0.15) 0px, transparent 50%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        header {
+            padding: 2rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            backdrop-filter: blur(12px);
+        }
+
+        .logo {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-green), var(--accent-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logo-badge {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--accent-green);
+            font-size: 0.75rem;
+            padding: 4px 10px;
+            border-radius: 99px;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 600;
+            padding: 8px 16px;
+            border-radius: 8px;
+        }
+
+        .nav-links a:hover {
+            color: var(--text-main);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .nav-links a.active {
+            color: var(--primary);
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        main {
+            flex-grow: 1;
+            padding: 3rem 5%;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 2.5rem;
+        }
+
+        @media (max-width: 1024px) {
+            main {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 2.5rem;
+            backdrop-filter: blur(16px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--accent-blue));
+        }
+
+        h2 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            color: var(--text-main);
+            font-size: 1rem;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.3);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .price-display {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            padding: 1rem;
+            margin: 1.5rem 0;
+            border: 1px dashed var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .price-label {
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .price-value {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--primary);
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .status-badge {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        button.btn-pay {
+            width: 100%;
+            background: linear-gradient(135deg, var(--primary), #3b82f6);
+            color: #fff;
+            border: none;
+            padding: 14px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.2);
+            margin-top: 1rem;
+        }
+
+        button.btn-pay:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+            background: linear-gradient(135deg, var(--primary-hover), #2563eb);
+        }
+
+        /* Sandbox styling */
+        .sandbox-card {
+            background: rgba(17, 24, 39, 0.5);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 2rem;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            position: relative;
+        }
+
+        .sandbox-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--primary);
+        }
+
+        .sandbox-title {
+            color: var(--primary);
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.4rem;
+            margin-bottom: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .sandbox-desc {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 1.5rem;
+            line-height: 1.5;
+        }
+
+        .defense-btn {
+            width: 100%;
+            background: rgba(16, 185, 129, 0.08);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            color: var(--accent-green);
+            padding: 12px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .defense-btn:hover {
+            background: rgba(16, 185, 129, 0.15);
+            border-color: var(--primary);
+            transform: scale(1.02);
+        }
+
+        .vuln-explanation {
+            background: rgba(255, 255, 255, 0.02);
+            border-left: 3px solid var(--primary);
+            padding: 10px 15px;
+            border-radius: 0 8px 8px 0;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+            margin-top: 1.5rem;
+        }
+
+        .csrf-badge-container {
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(255,255,255,0.02);
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 1.5rem;
+        }
+
+        footer {
+            padding: 2rem 5%;
+            text-align: center;
+            border-top: 1px solid var(--border-color);
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        .footer-group {
+            margin-top: 8px;
+            font-weight: 500;
+            color: var(--primary);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">
+            SecurePay <span class="logo-badge">SECURE VERSION</span>
+        </div>
+        <nav class="nav-links">
+            <a href="index.html">🔴 Demo Rentan</a>
+            <a href="index_aman.html" class="active">🟢 Demo Aman</a>
+        </nav>
+    </header>
+
+    <main>
+        <!-- Form Checkout E-Commerce Aman -->
+        <section class="card">
+            <h2>🛡️ Checkout Aman & Terproteksi</h2>
+            <form action="proses_bayar_aman.php" method="POST" id="checkoutForm">
+                
+                <!-- Token CSRF yang diisi dinamis oleh JavaScript -->
+                <input type="hidden" name="csrf_token" id="csrf_token" value="">
+
+                <div class="form-group">
+                    <label for="nama_pembeli">Nama Pembeli</label>
+                    <input type="text" name="nama_pembeli" id="nama_pembeli" placeholder="Masukkan nama lengkap Anda" required autocomplete="off">
+                </div>
+
+                <div class="form-group">
+                    <label for="alamat">Alamat Pengiriman</label>
+                    <input type="text" name="alamat" id="alamat" placeholder="Masukkan alamat lengkap Anda" required autocomplete="off">
+                </div>
+
+                <div class="form-group">
+                    <label for="item_id">Pilih Barang</label>
+                    <!-- Form hanya mengirim ID barang, bukan harga! -->
+                    <select name="item_id" id="item_id" onchange="updatePrice()">
+                        <option value="CyberSec Pro Keyboard" data-price="1500000">CyberSec Pro Mechanical Keyboard - Rp 1.500.000</option>
+                        <option value="SecureMouse Elite" data-price="750000">SecureMouse Elite RGB - Rp 750.000</option>
+                        <option value="Encrypted SSD 1TB" data-price="1200000">Encrypted External SSD 1TB - Rp 1.200.000</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="kuantitas">Kuantitas</label>
+                    <input type="number" name="kuantitas" id="kuantitas" value="1" min="1" onchange="updatePrice()" required>
+                </div>
+
+                <div class="price-display">
+                    <span class="price-label">Total Pembayaran (Estimasi):</span>
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <span class="status-badge">SECURE DB</span>
+                        <span class="price-value" id="priceDisplay">Rp 1.500.000</span>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-pay">Bayar Sekarang (Aman)</button>
+            </form>
+        </section>
+
+        <!-- Sandbox Panel Simulasi Pertahanan -->
+        <section class="sandbox-card">
+            <h3 class="sandbox-title">🛡️ Defense Sandbox (Uji Proteksi)</h3>
+            <p class="sandbox-desc">Ujilah bagaimana sistem ini memitigasi dan menggagalkan serangan siber yang dilakukan sebelumnya.</p>
+            
+            <div class="csrf-badge-container">
+                <span>Status Anti-CSRF Token:</span>
+                <strong id="csrf-status" style="color: var(--accent-red)">Memuat...</strong>
+            </div>
+
+            <button type="button" class="defense-btn" onclick="testParameterTamperingDefense()">
+                <span>🛡️</span> 1. Uji Proteksi Parameter Tampering
+            </button>
+
+            <button type="button" class="defense-btn" onclick="testCSRFDefense()">
+                <span>🛡️</span> 2. Uji Proteksi CSRF (Kirim Tanpa Token)
+            </button>
+
+            <button type="button" class="defense-btn" onclick="fillAttackPayloads()">
+                <span>🛡️</span> 3. Isi Payload SQLi & XSS (Lihat Mitigasi)
+            </button>
+
+            <div class="vuln-explanation">
+                <strong>Bagaimana proteksi bekerja?</strong><br>
+                1. <strong>No Client-Side Price:</strong> Field input harga dihapus dari form HTML. Backend akan mencari harga barang berdasarkan <code>item_id</code> di server database internal.<br><br>
+                2. <strong>CSRF Token:</strong> Token acak dibuat di sesi server dan diverifikasi sebelum memproses transaksi POST.<br><br>
+                3. <strong>Sanitisasi Input:</strong> Menggunakan filter parameter dan visualisasi query parameterized (Prepared Statements) di backend.
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div>Tugas UAS Keamanan Jaringan & Cyber Security</div>
+        <div class="footer-group">
+            Fakultas Ilmu Komputer - Universitas Duta Bangsa Surakarta @ 2026
+        </div>
+    </footer>
+
+    <script>
+        // Ambil token CSRF saat halaman dimuat
+        document.addEventListener("DOMContentLoaded", function() {
+            loadCSRFToken();
+        });
+
+        function loadCSRFToken() {
+            fetch('get_csrf.php')
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('csrf_token').value = data.csrf_token;
+                    document.getElementById('csrf-status').textContent = 'AKTIF & TERLINDUNGI';
+                    document.getElementById('csrf-status').style.color = 'var(--accent-green)';
+                })
+                .catch(err => {
+                    console.error("Gagal memuat token CSRF:", err);
+                    document.getElementById('csrf-status').textContent = 'ERROR MEMUAT';
+                    document.getElementById('csrf-status').style.color = 'var(--accent-red)';
+                });
+        }
+
+        function formatRupiah(angka) {
+            return 'Rp ' + angka.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        }
+
+        function updatePrice() {
+            const selectElement = document.getElementById('item_id');
+            const selectedOption = selectElement.options[selectElement.selectedIndex];
+            const price = parseInt(selectedOption.getAttribute('data-price'));
+            const quantity = parseInt(document.getElementById('kuantitas').value) || 1;
+            const total = price * quantity;
+            
+            document.getElementById('priceDisplay').textContent = formatRupiah(total);
+        }
+
+        // 1. Uji Proteksi Parameter Tampering
+        function testParameterTamperingDefense() {
+            alert('Proteksi Aktif!\nHalaman ini tidak mengirim input harga dari sisi client.\n\nJika penyerang mencoba menyisipkan field harga palsu (misalnya lewat Inspect Element), backend PHP proses_bayar_aman.php akan mengabaikannya secara total dan tetap melakukan kalkulasi berdasarkan database produk di server.');
+        }
+
+        // 2. Uji Proteksi CSRF
+        function testCSRFDefense() {
+            if(confirm('Uji Proteksi CSRF!\n\nKita akan mengosongkan token CSRF di formulir dan melakukan submit. Server seharusnya menolak transaksi ini.\n\nLanjutkan simulasi submit tanpa token?')) {
+                document.getElementById('csrf_token').value = ''; // Kosongkan token
+                document.getElementById('checkoutForm').submit();
+            }
+        }
+
+        // 3. Isi Payload SQLi & XSS
+        function fillAttackPayloads() {
+            document.getElementById('nama_pembeli').value = "Amir Yahya' OR 1=1; <script>alert('hack')<\/script>";
+            document.getElementById('nama_pembeli').focus();
+            alert('Payload SQL Injection dan XSS telah diisikan ke kolom Nama Pembeli.\n\nKirim form ini! Backend aman akan menetralisir payload SQLi menggunakan Prepared Statement dan meng-escape script HTML XSS menggunakan htmlspecialchars() sehingga tidak tereksekusi.');
+        }
+    </script>
+</body>
+</html>
